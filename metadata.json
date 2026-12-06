@@ -1,0 +1,6 @@
+{
+  "name": "StokKu — Kedai Runcit Berkat Jaya",
+  "description": "Sistem pengurusan inventori dan stok masuk/keluar langsung untuk Kedai Runcit Berkat Jaya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
