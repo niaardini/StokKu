@@ -60,6 +60,13 @@ export const StockInPage: React.FC = () => {
     ];
   });
 
+  // Update supplierId if activeSuppliers loads from Firestore after mount
+  useEffect(() => {
+    if ((!supplierId || !activeSuppliers.some((s) => s.id === supplierId)) && activeSuppliers.length > 0) {
+      setSupplierId(activeSuppliers[0].id);
+    }
+  }, [activeSuppliers, supplierId]);
+
   // Update lines if navigated with a preselected product
   useEffect(() => {
     if (preselectedProductId) {

@@ -540,14 +540,48 @@ export const StokKuProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const signInWithGoogle = async () => {
     setCloudBusy(true);
     try {
-      await signInWithPopup(auth, googleProvider);
-      showToast(
-        'success',
-        lang === 'ms' ? 'Berjaya log masuk dengan Google.' : 'Signed in with Google.'
-      );
+      const cred = await signInWithPopup(auth, googleProvider);
+      if (cred.user && !cred.user.emailVerified) {
+        showToast(
+          'warning',
+          lang === 'ms'
+            ? 'Akaun berjaya log masuk, tetapi e-mel belum disahkan untuk menulis ke Firestore.'
+            : 'Signed in, but your email is not verified for Firestore writes.'
+        );
+      } else {
+        showToast(
+          'success',
+          lang === 'ms' ? 'Berjaya log masuk dengan Google.' : 'Signed in with Google.'
+        );
+      }
     } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      showToast('error', msg);
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: string }).code ?? '')
+          : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        showToast(
+          'warning',
+          lang === 'ms' ? 'Log masuk Google dibatalkan.' : 'Google sign-in was cancelled.'
+        );
+      } else if (code === 'auth/popup-blocked') {
+        showToast(
+          'error',
+          lang === 'ms'
+            ? 'Tetingkap log masuk disekat oleh pelayar. Sila benarkan pop-up dan cuba lagi.'
+            : 'Sign-in popup was blocked by your browser. Please allow popups and try again.'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        showToast(
+          'error',
+          lang === 'ms'
+            ? 'Domain aplikasi ini belum dibenarkan dalam tetapan Firebase Authentication.'
+            : 'This app domain is not authorized in Firebase Authentication settings.'
+        );
+      } else {
+        const msg = error instanceof Error ? error.message : String(error);
+        showToast('error', msg);
+      }
     } finally {
       setCloudBusy(false);
     }
